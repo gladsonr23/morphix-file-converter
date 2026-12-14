@@ -1,0 +1,56 @@
+{
+  "categories": {
+    "document": {
+      "extensions": ["pdf", "doc", "docx", "txt", "rtf", "odt"],
+      "formats": [
+        { "extension": "pdf", "label": "PDF" },
+        { "extension": "docx", "label": "DOCX" },
+        { "extension": "txt", "label": "TXT" },
+        { "extension": "rtf", "label": "RTF" },
+        { "extension": "odt", "label": "ODT" }
+      ]
+    },
+    "image": {
+      "extensions": ["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff"],
+      "formats": [
+        { "extension": "png", "label": "PNG" },
+        { "extension": "jpg", "label": "JPG" },
+        { "extension": "webp", "label": "WEBP" },
+        { "extension": "gif", "label": "GIF" },
+        { "extension": "bmp", "label": "BMP" },
+        { "extension": "tiff", "label": "TIFF" }
+      ]
+    },
+    "audio": {
+      "extensions": ["mp3", "wav", "flac", "aac", "ogg", "m4a"],
+      "formats": [
+        { "extension": "mp3", "label": "MP3" },
+        { "extension": "wav", "label": "WAV" },
+        { "extension": "flac", "label": "FLAC" },
+        { "extension": "aac", "label": "AAC" },
+        { "extension": "ogg", "label": "OGG" },
+        { "extension": "m4a", "label": "M4A" }
+      ]
+    },
+    "video": {
+      "extensions": ["mp4", "mov", "avi", "mkv", "webm"],
+      "formats": [
+        { "extension": "mp4", "label": "MP4" },
+        { "extension": "mov", "label": "MOV" },
+        { "extension": "avi", "label": "AVI" },
+        { "extension": "mkv", "label": "MKV" },
+        { "extension": "webm", "label": "WEBM" }
+      ]
+    },
+    "spreadsheet": {
+      "extensions": ["xlsx", "xls", "csv", "ods", "tsv"],
+      "formats": [
+        { "extension": "xlsx", "label": "XLSX" },
+        { "extension": "xls", "label": "XLS" },
+        { "extension": "csv", "label": "CSV" },
+        { "extension": "ods", "label": "ODS" },
+        { "extension": "tsv", "label": "TSV" }
+      ]
+    }
+  }
+}

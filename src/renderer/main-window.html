@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141416" />
+    <title>Morphix</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="brand-lockup">
+          <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M18 2.8a15.2 15.2 0 0 1 13.15 7.6l-5 2.9A9.4 9.4 0 0 0 18 8.6V2.8Z" />
+            <path d="M31.15 10.4A15.2 15.2 0 0 1 31.15 25.6l-5-2.9a9.4 9.4 0 0 0 0-9.4l5-2.9Z" />
+            <path d="M31.15 25.6A15.2 15.2 0 0 1 18 33.2v-5.8a9.4 9.4 0 0 0 8.15-4.7l5 2.9Z" />
+            <path d="M18 33.2A15.2 15.2 0 0 1 4.85 25.6l5-2.9A9.4 9.4 0 0 0 18 27.4v5.8Z" />
+            <path d="M4.85 25.6A15.2 15.2 0 0 1 4.85 10.4l5 2.9a9.4 9.4 0 0 0 0 9.4l-5 2.9Z" />
+            <path d="M4.85 10.4A15.2 15.2 0 0 1 18 2.8v5.8a9.4 9.4 0 0 0-8.15 4.7l-5-2.9Z" />
+            <path class="brand-core" d="M15 11.8h6a3.3 3.3 0 0 1 3.3 3.3v5.8a3.3 3.3 0 0 1-3.3 3.3h-6a3.3 3.3 0 0 1-3.3-3.3v-5.8a3.3 3.3 0 0 1 3.3-3.3Z" />
+          </svg>
+          <span>Morphix</span>
+        </div>
+
+        <nav class="nav-list" aria-label="Sections">
+          <button class="nav-item active" type="button" data-tab="convert" aria-current="page">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h10M11 3l3 3-3 3M16 14H6m3-3-3 3 3 3" /></svg>
+            <span>Convert</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="history">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6L3.5 7.3M3.5 4v3.4h3.4M10 6v4l2.8 1.7" /></svg>
+            <span>History</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="settings">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.2 2.8h3.6l.6 1.8 1.4.8 1.8-.5 1.8 3.1-1.3 1.3v1.6l1.3 1.3-1.8 3.1-1.8-.5-1.4.8-.6 1.8H8.2l-.6-1.8-1.4-.8-1.8.5-1.8-3.1 1.3-1.3v-1.6L2.6 8l1.8-3.1 1.8.5 1.4-.8.6-1.8Z"/><circle cx="10" cy="10" r="2.5"/></svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="status-indicator"></span>
+          <span>Ready when you are</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow" id="page-eyebrow">WORKSPACE</p>
+            <h1 id="page-title">Convert</h1>
+          </div>
+          <div class="bulk-controls" id="bulk-controls">
+            <label for="bulk-format">Convert all to</label>
+            <select id="bulk-format" aria-label="Output format for compatible files" disabled>
+              <option value="">Choose format</option>
+            </select>
+            <button id="convert-all" class="button primary" type="button" disabled>Convert all</button>
+          </div>
+        </header>
+
+        <section id="convert-view" class="page-view">
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drop files here or browse">
+            <div class="drop-symbol" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M16 21V5m-6 6 6-6 6 6M6 20.5v4A2.5 2.5 0 0 0 8.5 27h15a2.5 2.5 0 0 0 2.5-2.5v-4" /></svg>
+            </div>
+            <div class="drop-copy">
+              <h2>Drop files to convert</h2>
+              <p>Choose one or more files. You can set a different format for each.</p>
+            </div>
+            <button id="browse-files" class="button secondary" type="button">Browse files</button>
+            <input id="file-picker" type="file" multiple hidden />
+          </div>
+
+          <div class="queue-heading">
+            <div>
+              <p class="eyebrow">YOUR FILES</p>
+              <h2>Queue <span id="queue-count" class="count-badge">0</span></h2>
+            </div>
+            <button id="clear-queue" class="button subtle" type="button" disabled>Clear queue</button>
+          </div>
+          <div id="file-queue" class="file-queue"></div>
+        </section>
+
+        <section id="history-view" class="page-view" hidden>
+          <div class="history-toolbar">
+            <label class="search-field">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.5"/><path d="m13 13 4 4"/></svg>
+              <input id="history-search" type="search" placeholder="Search files or formats" autocomplete="off" />
+            </label>
+            <select id="history-status" aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              <option value="Done">Done</option>
+              <option value="Failed">Failed</option>
+            </select>
+            <select id="history-format" aria-label="Filter by format">
+              <option value="all">All formats</option>
+            </select>
+            <button id="clear-history" class="button subtle danger-text" type="button">Clear history</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </section>
+
+        <section id="settings-view" class="page-view settings-view" hidden>
+          <div class="settings-intro">
+            <p class="eyebrow">PREFERENCES</p>
+            <h2>A quieter workflow.</h2>
+            <p>Choose where Morphix saves files and how new output names are formed.</p>
+          </div>
+          <section class="settings-card">
+            <div class="setting-copy">
+              <h3>Output folder</h3>
+              <p>Converted files are saved here.</p>
+            </div>
+            <div class="folder-control">
+              <span id="output-folder" class="folder-path">Loading…</span>
+              <button id="choose-folder" class="button secondary" type="button">Choose folder</button>
+            </div>
+          </section>
+          <section class="settings-card filename-card">
+            <div class="setting-copy">
+              <h3>Filename template</h3>
+              <p>Use <code>{name}</code> for the original name and <code>{date}</code> for today.</p>
+            </div>
+            <label class="template-control">
+              <span class="input-label">Template</span>
+              <input id="filename-template" type="text" value="{name}_{date}" spellcheck="false" />
+              <span class="preview-label">PREVIEW</span>
+              <span id="filename-preview" class="filename-preview">Example report_today.pdf</span>
+            </label>
+          </section>
+          <section class="settings-card startup-card">
+            <div class="setting-copy">
+              <h3>Launch on Windows startup</h3>
+              <p>Keep Morphix ready when you sign in.</p>
+            </div>
+            <label class="switch-control" for="launch-on-startup">
+              <input id="launch-on-startup" type="checkbox" />
+              <span class="switch-track" aria-hidden="true"><span></span></span>
+              <span class="sr-only">Launch Morphix on Windows startup</span>
+            </label>
+          </section>
+          <p id="settings-feedback" class="settings-feedback" role="status" aria-live="polite"></p>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./main-window.ts"></script>
+  </body>
+</html>

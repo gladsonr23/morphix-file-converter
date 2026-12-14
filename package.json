@@ -1,0 +1,21 @@
+{
+  "name": "morphix-file-converter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Windows Electron file conversion app with a floating orb and radial format picker",
+  "main": "dist-electron/main/index.js",
+  "scripts": {
+    "dev": "concurrently -k -r \"vite --host 127.0.0.1\" \"tsc -p tsconfig.electron.json --watch\" \"wait-on tcp:5173 dist-electron/main/index.js && electron . --dev\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json",
+    "build": "npm run typecheck && vite build && tsc -p tsconfig.electron.json",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "concurrently": "^9.1.0",
+    "electron": "^45.7.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "wait-on": "^8.0.1"
+  }
+}

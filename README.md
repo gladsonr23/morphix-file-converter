@@ -72,4 +72,3 @@ The extension and output format map lives in [`src/renderer/format-map.json`](sr
 | Spreadsheet | XLSX, XLS, CSV, ODS, TSV | XLSX, XLS, CSV, ODS, TSV |
 
 The orb and workspace use the same `ConversionService` in the main process and write to the same history store. Renderer windows use a typed preload API with context isolation enabled and Node integration disabled.
-
