@@ -27,8 +27,8 @@ export interface ConversionRequest {
 export interface MorphixApi {
   getPathForFile(file: File): string;
   setWidgetExpanded(expanded: boolean, size: number): Promise<void>;
+  moveWidgetBy(deltaX: number, deltaY: number): void;
   openMainWindow(): Promise<void>;
-  registerOrbClick(): void;
   convert(request: ConversionRequest): Promise<HistoryEntry>;
   getHistory(): Promise<HistoryEntry[]>;
   deleteHistoryEntry(id: string): Promise<void>;

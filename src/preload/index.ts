@@ -4,8 +4,8 @@ import type { MorphixApi } from '../shared/contracts';
 const api: MorphixApi = {
   getPathForFile: (file) => webUtils.getPathForFile(file),
   setWidgetExpanded: (expanded, size) => ipcRenderer.invoke('widget:set-expanded', expanded, size),
+  moveWidgetBy: (deltaX, deltaY) => ipcRenderer.send('widget:move-by', deltaX, deltaY),
   openMainWindow: () => ipcRenderer.invoke('widget:open-main'),
-  registerOrbClick: () => ipcRenderer.send('widget:orb-click'),
   convert: (request) => ipcRenderer.invoke('conversion:run', request),
   getHistory: () => ipcRenderer.invoke('history:get'),
   deleteHistoryEntry: (id) => ipcRenderer.invoke('history:delete', id),

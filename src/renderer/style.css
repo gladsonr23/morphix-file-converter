@@ -26,7 +26,7 @@
   --segment-gap: 2.5px;
   --segment-corner-radius: 2.5px;
   --orb-size: 64px;
-  --orb-launch-size: 48px;
+  --drag-threshold: 5px;
   --center-size: 132px;
   --center-content-width: 104px;
   --file-icon-width: 24px;
@@ -72,6 +72,7 @@
   --segment-stagger: 15ms;
   --active-duration: 90ms;
   --drag-duration: 180ms;
+  --double-click-window: 300ms;
   --center-open-delay: 45ms;
   --reduced-motion-duration: 1ms;
   --ease-out: ease-out;
@@ -152,46 +153,20 @@ body { user-select: none; }
     border-color var(--open-duration) var(--ease-out), background-color var(--open-duration) var(--ease-out);
   cursor: grab;
   outline: none;
-  -webkit-app-region: drag;
-  app-region: drag;
   -webkit-tap-highlight-color: transparent;
 }
 
 .orb:hover { border-color: var(--glass-border-hover); }
 .orb:active, .orb.dragging { cursor: grabbing; }
+.widget.expanded .orb.dragging { cursor: grabbing; }
 .orb.drag-over { border-color: var(--glass-border-hover); }
 .widget.expanded .orb {
   width: var(--center-size);
   height: var(--center-size);
   cursor: pointer;
-  -webkit-app-region: no-drag;
-  app-region: no-drag;
 }
 .widget.closing .orb { width: var(--orb-size); height: var(--orb-size); cursor: default; }
 .orb:focus-visible { outline: var(--hairline) solid var(--glass-border-hover); outline-offset: var(--focus-offset); }
-
-.orb-launch {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: 50%;
-  width: var(--orb-launch-size);
-  height: var(--orb-launch-size);
-  padding: 0;
-  border: 0;
-  border-radius: var(--circle-radius);
-  background: transparent;
-  transform: translate(-50%, -50%);
-  cursor: pointer;
-  -webkit-app-region: no-drag;
-  app-region: no-drag;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.orb-launch:focus-visible {
-  outline: var(--hairline) solid var(--glass-border-hover);
-  outline-offset: var(--focus-offset);
-}
 
 .idle-icon {
   width: var(--brand-icon-size);

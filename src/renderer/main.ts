@@ -9,6 +9,14 @@ type ConversionSource = {
   extension: string;
   category: CategoryName;
 };
+type OrbPointerGesture = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  lastX: number;
+  lastY: number;
+  dragging: boolean;
+};
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const widget = document.querySelector<HTMLElement>('#widget')!;
@@ -16,7 +24,6 @@ const menu = document.querySelector<SVGSVGElement>('#format-menu')!;
 const segmentsLayer = document.createElementNS(SVG_NS, 'g');
 const brandRing = document.querySelector<SVGGElement>('#brand-ring')!;
 const orb = document.querySelector<HTMLElement>('#orb')!;
-const orbLaunch = document.querySelector<HTMLButtonElement>('#orb-launch')!;
 const fileKindMark = document.querySelector<HTMLElement>('#file-kind-mark')!;
 const fileExtension = document.querySelector<HTMLElement>('#file-extension')!;
 const fileName = document.querySelector<HTMLElement>('#file-name')!;
@@ -31,6 +38,9 @@ let expanded = false;
 let closing = false;
 let statusTimer: number | undefined;
 let queuedFile: File | null = null;
+let pointerGesture: OrbPointerGesture | null = null;
+let lastOrbClickAt = 0;
+let pendingOrbClickTimer: number | undefined;
 
 const extensionAliases: Record<string, string> = { jpeg: 'jpg', tif: 'tiff' };
 const categoryMarks: Record<CategoryName, string> = {
@@ -82,7 +92,42 @@ function clearCenter() {
   fileKindMark.textContent = 'FILE';
   fileExtension.textContent = 'FILE';
   fileName.textContent = '';
-  orb.setAttribute('aria-label', 'Orbit Convert');
+  orb.setAttribute('aria-label', 'Morphix floating converter');
+}
+
+function handleOrbClick() {
+  const now = Date.now();
+  const doubleClickWindow = cssMilliseconds('--double-click-window', 300);
+
+  if (pendingOrbClickTimer !== undefined && now - lastOrbClickAt <= doubleClickWindow) {
+    window.clearTimeout(pendingOrbClickTimer);
+    pendingOrbClickTimer = undefined;
+    lastOrbClickAt = 0;
+    console.log('[Morphix debug] dblclick detected');
+    void window.morphix.openMainWindow();
+    return;
+  }
+
+  lastOrbClickAt = now;
+  pendingOrbClickTimer = window.setTimeout(() => {
+    pendingOrbClickTimer = undefined;
+    lastOrbClickAt = 0;
+    if (expanded) void closeMenu();
+  }, doubleClickWindow);
+}
+
+function finishOrbPointer(event: PointerEvent, cancelled = false) {
+  const gesture = pointerGesture;
+  if (!gesture || gesture.pointerId !== event.pointerId) return;
+  pointerGesture = null;
+
+  if (orb.hasPointerCapture(event.pointerId)) orb.releasePointerCapture(event.pointerId);
+  if (gesture.dragging) {
+    orb.classList.remove('dragging');
+    console.log('[Morphix debug] drag end', { cancelled });
+    return;
+  }
+  if (!cancelled) handleOrbClick();
 }
 
 function showStatus(message: string) {
@@ -285,17 +330,24 @@ async function acceptFile(file: File) {
     queuedFile = file;
     return;
   }
-  const path = window.morphix.getPathForFile(file);
   const extension = getExtension(file.name);
   const category = findCategory(extension);
   window.clearTimeout(statusTimer);
   status.classList.remove('visible');
   updateCenter(file.name, extension, category);
+  source = null;
+
+  let path = '';
+  try {
+    path = window.morphix.getPathForFile(file);
+  } catch (error) {
+    console.error('[Morphix debug] file path resolution failed', error);
+  }
+  console.log('[Morphix debug] resolved file path', path);
 
   if (!path || !extension || !category) {
-    source = null;
     segmentsLayer.replaceChildren();
-    showStatus(extension ? `No format group for .${extension}` : 'That file has no extension');
+    showStatus(!path ? 'Could not access dropped file' : extension ? `No format group for .${extension}` : 'That file has no extension');
     return;
   }
 
@@ -304,50 +356,93 @@ async function acceptFile(file: File) {
   await openMenu();
 }
 
-document.addEventListener('dragover', (event) => {
+document.addEventListener('dragenter', (event) => {
   event.preventDefault();
-  if (event.dataTransfer?.types.includes('Files')) {
+  const hasFiles = event.dataTransfer?.types.includes('Files') === true;
+  if (hasFiles) {
+    console.log('[Morphix debug] dragenter', { hasFiles });
     dropHalo.classList.add('active');
     orb.classList.add('drag-over');
   }
-});
+}, true);
+
+document.addEventListener('dragover', (event) => {
+  event.preventDefault();
+  if (event.dataTransfer?.types.includes('Files')) {
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    dropHalo.classList.add('active');
+    orb.classList.add('drag-over');
+  }
+}, true);
 
 document.addEventListener('dragleave', (event) => {
   if (event.relatedTarget === null) {
     dropHalo.classList.remove('active');
     orb.classList.remove('drag-over');
   }
-});
+}, true);
 
 document.addEventListener('drop', (event) => {
   event.preventDefault();
   dropHalo.classList.remove('active');
   orb.classList.remove('drag-over');
   const file = event.dataTransfer?.files.item(0);
+  console.log('[Morphix debug] drop', {
+    fileCount: event.dataTransfer?.files.length ?? 0,
+    fileName: file?.name,
+  });
   if (file) void acceptFile(file);
+}, true);
+
+orb.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0 || pointerGesture) return;
+  console.log('[Morphix debug] mousedown', {
+    pointerId: event.pointerId,
+    screenX: event.screenX,
+    screenY: event.screenY,
+  });
+  event.preventDefault();
+  orb.focus({ preventScroll: true });
+  pointerGesture = {
+    pointerId: event.pointerId,
+    startX: event.screenX,
+    startY: event.screenY,
+    lastX: event.screenX,
+    lastY: event.screenY,
+    dragging: false,
+  };
+  orb.setPointerCapture(event.pointerId);
 });
 
-orb.addEventListener('click', () => {
-  if (expanded) void closeMenu();
+orb.addEventListener('pointermove', (event) => {
+  const gesture = pointerGesture;
+  if (!gesture || gesture.pointerId !== event.pointerId) return;
+
+  const distance = Math.hypot(event.screenX - gesture.startX, event.screenY - gesture.startY);
+  if (!gesture.dragging && distance < cssNumber('--drag-threshold', 5)) return;
+
+  if (!gesture.dragging) {
+    gesture.dragging = true;
+    if (pendingOrbClickTimer !== undefined) window.clearTimeout(pendingOrbClickTimer);
+    pendingOrbClickTimer = undefined;
+    lastOrbClickAt = 0;
+    orb.classList.add('dragging');
+    console.log('[Morphix debug] drag start', { screenX: event.screenX, screenY: event.screenY });
+  }
+
+  const deltaX = event.screenX - gesture.lastX;
+  const deltaY = event.screenY - gesture.lastY;
+  gesture.lastX = event.screenX;
+  gesture.lastY = event.screenY;
+  if (deltaX !== 0 || deltaY !== 0) window.morphix.moveWidgetBy(deltaX, deltaY);
 });
-orb.addEventListener('dblclick', () => {
-  if (!expanded) void window.morphix.openMainWindow();
-});
+
+orb.addEventListener('pointerup', (event) => finishOrbPointer(event));
+orb.addEventListener('pointercancel', (event) => finishOrbPointer(event, true));
 orb.addEventListener('keydown', (event) => {
   if ((event.key === 'Enter' || event.key === ' ') && expanded) {
     event.preventDefault();
     void closeMenu();
-  }
-});
-
-// The CSS drag region owns native movement. A small no-drag target in its center
-// still receives clicks, letting the main process detect a double-click reliably.
-orbLaunch.addEventListener('click', () => window.morphix.registerOrbClick());
-
-widget.addEventListener('dragenter', (event) => {
-  if (event.dataTransfer?.types.includes('Files')) {
-    dropHalo.classList.add('active');
-    orb.classList.add('drag-over');
   }
 });
 

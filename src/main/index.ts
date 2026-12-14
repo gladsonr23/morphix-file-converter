@@ -19,7 +19,6 @@ import type { AppSettings, ConversionRequest, HistoryEntry } from '../shared/con
 const INITIAL_WINDOW_SIZE = 72;
 const MIN_WIDGET_SIZE = 64;
 const MAX_WIDGET_SIZE = 1200;
-const ORB_DOUBLE_CLICK_MS = 480;
 
 type FormatDefinition = { extension: string; label: string };
 type CategoryDefinition = { extensions: string[]; formats: FormatDefinition[] };
@@ -30,7 +29,6 @@ let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let storage: JsonAppStorage;
 const conversionService: ConversionService = new MockConversionService();
-let lastOrbClickAt = 0;
 let quitting = false;
 
 function clampBounds(x: number, y: number, width: number, height: number) {
@@ -138,6 +136,7 @@ function createWidget() {
     maximizable: false,
     minimizable: false,
     fullscreenable: false,
+    focusable: true,
     hasShadow: false,
     skipTaskbar: true,
     autoHideMenuBar: true,
@@ -151,11 +150,13 @@ function createWidget() {
     },
   });
 
+  widget.setIgnoreMouseEvents(false);
   widget.setAlwaysOnTop(true, 'floating');
   widget.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
 
   if (process.argv.includes('--dev')) {
     void widget.loadURL('http://127.0.0.1:5173');
+    widget.webContents.openDevTools({ mode: 'detach' });
   } else {
     void widget.loadFile(resolve(__dirname, '../../dist/renderer/index.html'));
   }
@@ -210,17 +211,21 @@ ipcMain.handle('widget:set-expanded', (_event, _expanded: boolean, requestedSize
   widget.setBounds(clampBounds(centeredX, centeredY, size, size));
 });
 
-ipcMain.handle('widget:open-main', () => openMainWindow());
+ipcMain.on('widget:move-by', (event, deltaX: number, deltaY: number) => {
+  if (!widget || widget.isDestroyed() || event.sender !== widget.webContents) return;
+  if (!Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
 
-ipcMain.on('widget:orb-click', () => {
-  const now = Date.now();
-  if (now - lastOrbClickAt <= ORB_DOUBLE_CLICK_MS) {
-    lastOrbClickAt = 0;
-    openMainWindow();
-    return;
-  }
-  lastOrbClickAt = now;
+  const bounds = widget.getBounds();
+  const next = clampBounds(
+    Math.round(bounds.x + deltaX),
+    Math.round(bounds.y + deltaY),
+    bounds.width,
+    bounds.height,
+  );
+  widget.setPosition(next.x, next.y);
 });
+
+ipcMain.handle('widget:open-main', () => openMainWindow());
 
 ipcMain.handle('conversion:run', async (_event, request: ConversionRequest): Promise<HistoryEntry> => {
   const inputPath = typeof request?.inputPath === 'string' ? request.inputPath : '';

@@ -17,6 +17,8 @@ npm run dev
 
 `npm run dev` starts the Vite renderer, compiles the Electron TypeScript files in watch mode, and opens the orb near the bottom-right of the primary display. Drag the orb to reposition it, drop a supported file to open the radial menu, or double-click its center to open Morphix.
 
+In development, a detached DevTools window opens for the orb. Its Console shows `[Morphix debug]` messages for pointer input, dragging, double-clicks, and file drops.
+
 The tray menu has **Open Morphix** and **Quit**. Closing the main window hides it while the orb and tray keep running. Right-click the orb for the same app actions.
 
 ## Build and launch
